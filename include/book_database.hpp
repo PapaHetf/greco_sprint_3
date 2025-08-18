@@ -1,8 +1,13 @@
 #pragma once
 
+#include <cstddef>
+#include <format>
+#include <iterator>
 #include <print>
 #include <string>
 #include <string_view>
+#include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "book.hpp"
@@ -16,20 +21,42 @@ class BookDatabase {
 public:
     // Type aliases
 
-    // Ваш код здесь
-
-    using AuthorContainer = BookContainer /* Ваш код здесь */;
+    using AuthorContainer = std::unordered_set<std::string>;
+    using iterator = typename BookContainer::iterator;
+    using const_iterator = typename BookContainer::const_iterator;
 
     BookDatabase() = default;
+
+    BookDatabase(std::initializer_list<Book> list_books) : books_(list_books) {}
 
     void Clear() {
         books_.clear();
         authors_.clear();
     }
 
-    // Standard container interface methods
+    void EmplaceBack(std::string title, std::string author, int year, Genre genre, double rating, int read_count) {
+        auto [it, state] = authors_.emplace(author);
+        auto &ref = books_.emplace_back(genre);
+        ref.title_ = title;
+        ref.author_ = *it;
+        ref.year_ = year;
+        ref.rating_ = rating;
+        ref.read_count_ = read_count;
+    }
 
-    // Ваш код здесь
+    size_t size() const { return books_.size(); }
+
+    const BookContainer &GetBooks() const { return books_; }
+
+    const AuthorContainer &GetAuthors() const { return authors_; }
+
+    iterator begin() { return books_.begin(); }
+
+    iterator end() { return books_.end(); }
+
+    const_iterator begin() const { return books_.begin(); }
+
+    const_iterator end() const { return books_.end(); }
 
 private:
     BookContainer books_;
@@ -43,10 +70,6 @@ template <>
 struct formatter<bookdb::BookDatabase<std::vector<bookdb::Book>>> {
     template <typename FormatContext>
     auto format(const bookdb::BookDatabase<std::vector<bookdb::Book>> &db, FormatContext &fc) const {
-        /*
-        Раскомментируйте, когда bookdb::BookDatabase поддержит интерфейсы, доступные стандартным контейнерам
-        (size/begin/...)
-
         format_to(fc.out(), "BookDatabase (size = {}): ", db.size());
 
         format_to(fc.out(), "Books:\n");
@@ -58,7 +81,7 @@ struct formatter<bookdb::BookDatabase<std::vector<bookdb::Book>>> {
         for (const auto &author : db.GetAuthors()) {
             format_to(fc.out(), "- {}\n", author);
         }
-        */
+
         return fc.out();
     }
 

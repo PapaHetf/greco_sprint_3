@@ -8,10 +8,17 @@
 namespace bookdb {
 
 template <typename T>
-concept BookContainerLike = true;
+concept BookContainerLike = requires(T &container) {
+    requires std::same_as<typename T::value_type, bookdb::Book>;
+
+    { container.emplace_back() };
+    { container.clear() };
+    { container.begin() } -> std::random_access_iterator;
+    { container.end() } -> std::random_access_iterator;
+};
 
 template <typename T>
-concept BookIterator = true;
+concept BookIterator = std::random_access_iterator<T>;
 
 template <typename S, typename I>
 concept BookSentinel = true;

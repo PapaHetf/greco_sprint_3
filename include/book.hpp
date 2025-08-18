@@ -1,31 +1,37 @@
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <format>
 #include <stdexcept>
 #include <string_view>
+#include <unordered_map>
 
 namespace bookdb {
 
 enum class Genre { Fiction, NonFiction, SciFi, Biography, Mystery, Unknown };
 
-// Ваш код для constexpr преобразования строк в enum::Genre и наоборот здесь
-
 constexpr Genre GenreFromString(std::string_view s) {
-    // Ваш код здесь
-    return Genre::Unknown;
+    constexpr std::array genres = {std::pair{"Fiction", Genre::Fiction}, std::pair{"NonFiction", Genre::NonFiction},
+                                   std::pair{"SciFi", Genre::SciFi}, std::pair{"Biography", Genre::Biography},
+                                   std::pair{"Mystery", Genre::Mystery}};
+
+    auto it = std::find_if(genres.begin(), genres.end(), [&](const auto &pairs) { return pairs.first == s; });
+    return it != genres.end() ? it->second : Genre::Unknown;
 }
 
 struct Book {
-    // string_view для экономии памяти, чтобы ссылаться на оригинальную строку, хранящуюся в другом контейнере
-    std::string_view author;
-    std::string title;
+    std::string_view author_;
+    std::string title_;
 
-    int year;
-    Genre genre;
-    double rating;
-    int read_count;
+    int year_;
+    Genre genre_;
+    double rating_;
+    int read_count_;
 
-    // Ваш код для конструкторов здесь
+    constexpr Book(Genre genre) : genre_(genre) {}
+
+    constexpr Book(std::string_view genre) : genre_(GenreFromString(genre)) {}
 };
 }  // namespace bookdb
 
@@ -57,6 +63,16 @@ struct formatter<bookdb::Genre, char> {
     }
 };
 
-// Ваш код для std::formatter<Book> здесь
+template <>
+struct formatter<bookdb::Book, char> {
+    template <typename FormatContext>
+    auto format(const bookdb::Book b, FormatContext &fc) const {
+        std::string genre_str(b.title_);
+
+        return format_to(fc.out(), "{}", genre_str);
+    }
+
+    constexpr auto parse(format_parse_context &ctx) { return ctx.begin(); }
+};
 
 }  // namespace std
