@@ -44,14 +44,14 @@ int main() {
     // Author histogram
     auto histogram = buildAuthorHistogramFlat(db);
     std::print("Author histogram: {}", histogram);
-    /*
+
     // Ratings
     auto genreRatings = calculateGenreRatings(db.begin(), db.end());
     std::print("\n\nAverage ratings by genres: {}\n", genreRatings);
 
     auto avrRating = calculateAverageRating(db);
     std::print("Average books rating in library: {}\n", avrRating);
-
+    /*
     // Filters
     auto filtered = filterBooks(db.begin(), db.end(), all_of(YearBetween(1900, 1999), RatingAbove(4.5)));
     std::print("\n\nBooks from the 20th century with rating ≥ 4.5:\n");
