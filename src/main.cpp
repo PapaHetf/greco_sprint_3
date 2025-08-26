@@ -51,7 +51,11 @@ int main() {
 
     auto avrRating = calculateAverageRating(db);
     std::print("Average books rating in library: {}\n", avrRating);
-    /*
+
+    auto random_book = sampleRandomBooks(db.begin(), db.end(), 5);
+    std::print("\n\nSample random books in library: \n");
+    std::for_each(random_book.cbegin(), random_book.cend(), [](const auto &v) { std::print("{}\n", v.get()); });
+
     // Filters
     auto filtered = filterBooks(db.begin(), db.end(), all_of(YearBetween(1900, 1999), RatingAbove(4.5)));
     std::print("\n\nBooks from the 20th century with rating ≥ 4.5:\n");
@@ -61,7 +65,7 @@ int main() {
     auto topBooks = getTopNBy(db, 3, comp::LessByRating{});
     std::print("\n\nTop 3 books by rating:\n");
     std::for_each(topBooks.cbegin(), topBooks.cend(), [](const auto &v) { std::print("{}\n", v.get()); });
-
+    /*
     auto orwellBookIt = std::find_if(db.begin(), db.end(), [](const auto &v) { return v.author == "George Orwell"; });
     if (orwellBookIt != db.end()) {
         std::print("\n\nTransparent lookup by authors. Found Orwell's book: {}\n", *orwellBookIt);

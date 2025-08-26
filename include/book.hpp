@@ -67,9 +67,9 @@ template <>
 struct formatter<bookdb::Book, char> {
     template <typename FormatContext>
     auto format(const bookdb::Book b, FormatContext &fc) const {
-        std::string genre_str(b.title_);
+        std::string title(b.title_);
 
-        return format_to(fc.out(), "{}", genre_str);
+        return format_to(fc.out(), "{}", title);
     }
 
     constexpr auto parse(format_parse_context &ctx) { return ctx.begin(); }
