@@ -32,6 +32,9 @@ struct Book {
     constexpr Book(Genre genre) : genre_(genre) {}
 
     constexpr Book(std::string_view genre) : genre_(GenreFromString(genre)) {}
+
+    // constexpr Book(std::string title, std::string author, int year, Genre genre, double rating, int read_count)
+    //: author_(author), title_(title), year_(year), genre_(genre), rating_(rating), read_count_(read_count) {}
 };
 }  // namespace bookdb
 

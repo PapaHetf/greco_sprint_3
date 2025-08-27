@@ -19,11 +19,10 @@ namespace bookdb {
 template <BookContainerLike BookContainer = std::vector<Book>>
 class BookDatabase {
 public:
-    // Type aliases
-
     using AuthorContainer = std::unordered_set<std::string>;
     using iterator = typename BookContainer::iterator;
     using const_iterator = typename BookContainer::const_iterator;
+    using value_type = typename BookContainer::value_type;
 
     BookDatabase() = default;
 
@@ -57,6 +56,15 @@ public:
     const_iterator begin() const { return books_.begin(); }
 
     const_iterator end() const { return books_.end(); }
+
+    void PushBack(const value_type &value) { books_.push_back(value); }
+    /*
+    template <typename... Args>
+    void EmplaceBack(Args &&...args) {
+        books_.emplace_back(std::forward<Args>(args)...);
+
+        authors_.emplace(books_.back().author_);
+    }*/
 
 private:
     BookContainer books_;

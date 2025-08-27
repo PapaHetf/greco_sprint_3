@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cstddef>
 #include <flat_map>
 #include <iterator>
 #include <numeric>
@@ -65,10 +66,12 @@ auto sampleRandomBooks(T it1, T it2, int count_book) {
 }
 
 template <BookContainerLike T, typename Comparator>
-auto getTopNBy(const BookDatabase<T> &cont, int count_book, Comparator comp) {
-    refBooks top_books;
-
+auto getTopNBy(BookDatabase<T> &cont, int count_book, Comparator comp) {
     std::nth_element(cont.begin(), cont.begin() + count_book, cont.end(), comp);
+
+    refBooks top_books;
+    std::copy_n(cont.begin(), count_book, std::back_inserter(top_books));
+
     return top_books;
 }
 

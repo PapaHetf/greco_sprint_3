@@ -9,10 +9,10 @@ struct LessByAuthor {
 };
 
 struct LessByPopularity {
-    bool operator()(const Book &b1, const Book &b2) const { return b1.rating_ > b2.rating_; }
+    bool operator()(const Book &b1, const Book &b2) const { return b1.read_count_ > b2.read_count_; }
 };
 
 struct LessByRating {
-    bool operator()(const Book &b1, const Book &b2) const { return b1.rating_ < b2.rating_; }
+    bool operator()(const Book &b1, const Book &b2) const { return b1.rating_ > b2.rating_; }
 };
 }  // namespace bookdb::comp

@@ -7,14 +7,21 @@
 
 namespace bookdb {
 
+template <typename T, typename... Args>
+concept CheckEmplaceBack = requires(T &c, Args &&...args) {
+    { c.emplace_back(std::forward<Args>(args)...) };
+};
+
 template <typename T>
-concept BookContainerLike = requires(T &container) {
+concept BookContainerLike = requires(T &container, const typename T::value_type &val) {
     requires std::same_as<typename T::value_type, bookdb::Book>;
 
-    { container.emplace_back() };
+    { container.push_back(val) };
+    requires CheckEmplaceBack<T, typename T::value_type>;
     { container.clear() };
     { container.begin() } -> std::random_access_iterator;
     { container.end() } -> std::random_access_iterator;
+    { container.back() } -> std::same_as<typename T::reference>;
 };
 
 template <typename T>
