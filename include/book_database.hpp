@@ -86,8 +86,8 @@ struct formatter<bookdb::BookDatabase<std::vector<bookdb::Book>>> {
         }
 
         format_to(fc.out(), "Authors:\n");
-        for (const auto &author : db.GetAuthors()) {
-            format_to(fc.out(), "- {}\n", author);
+        for (const auto &author : db.GetBooks()) {
+            format_to(fc.out(), "- {}\n", author.author_);
         }
 
         return fc.out();

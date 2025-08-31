@@ -59,6 +59,9 @@ auto calculateAverageRating(const BookDatabase<T> &cont) {
 
 template <BookIterator T>
 auto sampleRandomBooks(T it1, T it2, int count_book) {
+    if (count_book < 1) {
+        return refBooks{};
+    }
     refBooks random_books;
 
     std::sample(it1, it2, std::back_inserter(random_books), count_book, std::mt19937{std::random_device{}()});
@@ -67,6 +70,10 @@ auto sampleRandomBooks(T it1, T it2, int count_book) {
 
 template <BookContainerLike T, typename Comparator>
 auto getTopNBy(BookDatabase<T> &cont, int count_book, Comparator comp) {
+    if (count_book < 1) {
+        return refBooks{};
+    }
+
     std::nth_element(cont.begin(), cont.begin() + count_book, cont.end(), comp);
 
     refBooks top_books;

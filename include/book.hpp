@@ -5,16 +5,16 @@
 #include <format>
 #include <stdexcept>
 #include <string_view>
-#include <unordered_map>
 
 namespace bookdb {
 
-enum class Genre { Fiction, NonFiction, SciFi, Biography, Mystery, Unknown };
+enum class Genre { Fiction, NonFiction, SciFi, Biography, Mystery, Classic, Novel, Unknown };
 
 constexpr Genre GenreFromString(std::string_view s) {
     constexpr std::array genres = {std::pair{"Fiction", Genre::Fiction}, std::pair{"NonFiction", Genre::NonFiction},
-                                   std::pair{"SciFi", Genre::SciFi}, std::pair{"Biography", Genre::Biography},
-                                   std::pair{"Mystery", Genre::Mystery}};
+                                   std::pair{"SciFi", Genre::SciFi},     std::pair{"Biography", Genre::Biography},
+                                   std::pair{"Mystery", Genre::Mystery}, std::pair{"Classic", Genre::Classic},
+                                   std::pair{"Novel", Genre::Novel}};
 
     auto it = std::find_if(genres.begin(), genres.end(), [&](const auto &pairs) { return pairs.first == s; });
     return it != genres.end() ? it->second : Genre::Unknown;

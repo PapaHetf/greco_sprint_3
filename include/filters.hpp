@@ -7,7 +7,6 @@
 #include "concepts.hpp"
 
 namespace bookdb {
-// auto filtered = filterBooks(db.begin(), db.end(), all_of(YearBetween(1900, 1999), RatingAbove(4.5)));
 
 template <typename... Predicates>
 auto all_of(Predicates... p) {
