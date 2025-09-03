@@ -33,8 +33,10 @@ struct Book {
 
     constexpr Book(std::string_view genre) : genre_(GenreFromString(genre)) {}
 
-    // constexpr Book(std::string title, std::string author, int year, Genre genre, double rating, int read_count)
-    //: author_(author), title_(title), year_(year), genre_(genre), rating_(rating), read_count_(read_count) {}
+    constexpr Book(std::string title, std::string_view author, int year, Genre genre, double rating, int read_count)
+        : author_(author), title_(title), year_(year), genre_(genre), rating_(rating), read_count_(read_count) {}
+
+    bool operator<=>(const Book &other) const = default;
 };
 }  // namespace bookdb
 
@@ -53,6 +55,8 @@ struct formatter<bookdb::Genre, char> {
             case Genre::NonFiction: genre_str = "NonFiction"; break;
             case Genre::SciFi:      genre_str = "SciFi"; break;
             case Genre::Biography:  genre_str = "Biography"; break;
+            case Genre::Classic: genre_str = "Classic"; break;
+            case Genre::Novel: genre_str = "Novel"; break;
             case Genre::Unknown:    genre_str = "Unknown"; break;
             default:
                 throw logic_error{"Unsupported bookdb::Genre"};
@@ -70,9 +74,7 @@ template <>
 struct formatter<bookdb::Book, char> {
     template <typename FormatContext>
     auto format(const bookdb::Book b, FormatContext &fc) const {
-        std::string title(b.title_);
-
-        return format_to(fc.out(), "{}", title);
+        return format_to(fc.out(), "\"{}\" - {},  published in {}, genre {}", b.title_, b.author_, b.year_, b.genre_);
     }
 
     constexpr auto parse(format_parse_context &ctx) { return ctx.begin(); }

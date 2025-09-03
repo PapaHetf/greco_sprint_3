@@ -6,7 +6,6 @@
 #include <iterator>
 #include <numeric>
 #include <random>
-#include <stdexcept>
 #include <string_view>
 
 #include "book.hpp"
@@ -22,7 +21,7 @@ using refBooks = std::vector<std::reference_wrapper<const Book>>;
 
 template <BookContainerLike T, typename Comparator = TransparentStringLess>
 auto buildAuthorHistogramFlat(const BookDatabase<T> &cont, Comparator comp = {}) {
-    std::flat_map<std::string_view, int, Comparator> authors_histogram;
+    std::flat_map<std::string_view, int, Comparator> authors_histogram(comp);
 
     std::for_each(cont.begin(), cont.end(), [&](const auto &book) { ++authors_histogram[book.author_]; });
 
@@ -31,17 +30,17 @@ auto buildAuthorHistogramFlat(const BookDatabase<T> &cont, Comparator comp = {})
 
 template <BookIterator T>
 auto calculateGenreRatings(T it1, T it2) {
-    std::flat_map<Genre, std::pair<double, double>> ratings;
+    std::flat_map<Genre, std::pair<double, int>> ratings;
     std::flat_map<Genre, double> avarage_ratings;
 
     std::for_each(it1, it2, [&](const auto &book) {
         auto &pair = ratings[book.genre_];
         pair.first += book.rating_;
-        pair.second += 1.0;
+        ++pair.second;
     });
 
     for (const auto &[key, value_type] : ratings) {
-        avarage_ratings[key] = value_type.first / value_type.second;
+        avarage_ratings[key] = value_type.first / static_cast<double>(value_type.second);
     }
 
     return avarage_ratings;
@@ -49,12 +48,12 @@ auto calculateGenreRatings(T it1, T it2) {
 
 template <BookContainerLike T>
 auto calculateAverageRating(const BookDatabase<T> &cont) {
-    int count_book = 0;
-    auto res = std::accumulate(cont.begin(), cont.end(), 0.0, [&](double sum, const auto &book) {
-        ++count_book;
-        return sum + book.rating_;
-    });
-    return res / count_book;
+    if (cont.GetBooks().empty()) {
+        return 0.0;
+    }
+    auto res = std::transform_reduce(cont.begin(), cont.end(), 0.0, std::plus<double>(),
+                                     [&](const auto &book) { return book.rating_; });
+    return res / cont.size();
 }
 
 template <BookIterator T>
@@ -72,6 +71,10 @@ template <BookContainerLike T, typename Comparator>
 auto getTopNBy(BookDatabase<T> &cont, int count_book, Comparator comp) {
     if (count_book < 1) {
         return refBooks{};
+    }
+
+    if (static_cast<size_t>(count_book) > cont.size()) {
+        count_book = cont.size();
     }
 
     std::nth_element(cont.begin(), cont.begin() + count_book, cont.end(), comp);

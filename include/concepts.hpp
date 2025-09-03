@@ -7,6 +7,9 @@
 
 namespace bookdb {
 
+template <typename T>
+concept SizeT = std::same_as<T, size_t>;
+
 template <typename T, typename... Args>
 concept CheckEmplaceBack = requires(T &c, Args &&...args) {
     { c.emplace_back(std::forward<Args>(args)...) };
@@ -25,10 +28,10 @@ concept BookContainerLike = requires(T &container, const typename T::value_type 
 };
 
 template <typename T>
-concept BookIterator = std::random_access_iterator<T>;
+concept BookIterator = std::random_access_iterator<T> && std::same_as<std::iter_value_t<T>, bookdb::Book>;
 
 template <typename S, typename I>
-concept BookSentinel = true;
+concept BookSentinel = std::sentinel_for<S, I>;
 
 template <typename P>
 concept BookPredicate = true;

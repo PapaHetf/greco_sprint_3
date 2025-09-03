@@ -1,12 +1,130 @@
 #include "book.hpp"
 #include "book_database.hpp"
 #include "filters.hpp"
+#include <algorithm>
 #include <comparators.hpp>
 #include <gtest/gtest.h>
+#include <initializer_list>
 #include <statsistics.hpp>
 #include <string>
 
 using namespace bookdb;
+
+TEST(TestBookDB, EmptyDB) {
+    bookdb::BookDatabase<std::vector<bookdb::Book>> db;
+
+    auto res_genre_ratings = calculateGenreRatings(db.begin(), db.end());
+    ASSERT_TRUE(res_genre_ratings.empty());
+
+    auto avr_ratings = calculateAverageRating(db);
+    ASSERT_EQ(avr_ratings, 0.0);
+
+    auto random_books = sampleRandomBooks(db.begin(), db.end(), 5);
+    ASSERT_TRUE(random_books.empty());
+
+    auto top_ratings = getTopNBy(db, 5, comp::GreaterByRating{});
+    ASSERT_TRUE(top_ratings.empty());
+
+    auto filter_book =
+        filterBooks(db.begin(), db.end(), all_of(YearBetween(1990, 2000), RatingAbove(4.5), GenreIs(Genre::Fiction)));
+
+    ASSERT_TRUE(filter_book.empty());
+}
+
+TEST(TestBookDB, CheckEdgeParametrs) {
+    bookdb::BookDatabase<std::vector<bookdb::Book>> db;
+
+    db.EmplaceBack("1984", "George Orwell", 1949, Genre::SciFi, 4.7, 328);
+
+    auto top_books = getTopNBy(db, 10, comp::GreaterByRating{});
+    ASSERT_EQ(top_books.begin()->get().author_, "George Orwell");
+
+    auto random_books = sampleRandomBooks(db.begin(), db.end(), 10);
+    ASSERT_EQ(random_books.begin()->get().title_, "1984");
+
+    random_books = sampleRandomBooks(db.begin(), db.end(), 0);
+    ASSERT_TRUE(random_books.empty());
+
+    random_books = sampleRandomBooks(db.begin(), db.end(), -5);
+    ASSERT_TRUE(random_books.empty());
+
+    auto avr_ratings = calculateAverageRating(db);
+    ASSERT_EQ(avr_ratings, 4.7);
+}
+
+TEST(TestBookDB, CheckConstructBookDataBase) {
+    bookdb::BookDatabase<std::vector<bookdb::Book>> db = {
+        {"And Then There Were None", "Agatha Christie", 1939, Genre::Mystery, 4.7, 272}};
+
+    auto res = std::find(db.begin(), db.end(),
+                         {"And Then There Were None", "Agatha Christie", 1939, Genre::Mystery, 4.7, 272});
+    ASSERT_EQ(res->author_, "Agatha Christie");
+}
+
+TEST(TestBookDB, CheckEmplaceBackBookDataBase) {
+    bookdb::BookDatabase<std::vector<bookdb::Book>> db;
+
+    db.EmplaceBack("A Game of Thrones", "George R.R. Martin", 1996, Genre::Fiction, 4.6, 694);
+
+    ASSERT_EQ(db.GetBooks().back().author_, "George R.R. Martin");
+};
+
+TEST(TestBookDB, CheckPushBackBookDataBase) {
+    bookdb::BookDatabase<std::vector<bookdb::Book>> db;
+
+    db.PushBack({"A Game of Thrones", "George R.R. Martin", 1996, Genre::Fiction, 4.6, 694});
+
+    ASSERT_EQ(db.GetBooks().back().author_, "George R.R. Martin");
+
+    {
+        std::string author("Stieg Larsson");
+        Book book_dragon_tattoo = {"The Girl with the Dragon Tattoo", author, 2005, Genre::Mystery, 4.4, 465};
+        db.PushBack(book_dragon_tattoo);
+    }
+
+    ASSERT_EQ(db.GetBooks().back().author_, "Stieg Larsson");
+};
+
+TEST(TestBookDB, AverageRating) {
+    bookdb::BookDatabase<std::vector<bookdb::Book>> db;
+
+    db.EmplaceBack("1984", "George Orwell", 1949, Genre::SciFi, 4.7, 328);
+    db.EmplaceBack("Brave New World", "Aldous Huxley", 1932, Genre::SciFi, 4.5, 288);
+    db.EmplaceBack("War and Peace", "Leo Tolstoy", 1869, Genre::Classic, 4.8, 1225);
+    db.EmplaceBack("A Game of Thrones", "George R.R. Martin", 1996, Genre::Fiction, 4.6, 694);
+
+    auto avrRating = calculateAverageRating(db);
+
+    ASSERT_TRUE(abs(avrRating - 4.65) < 0.001);
+}
+
+TEST(TestBookDB, GenreRating) {
+    bookdb::BookDatabase<std::vector<bookdb::Book>> db;
+
+    db.EmplaceBack("1984", "George Orwell", 1949, Genre::SciFi, 4.7, 328);
+    db.EmplaceBack("Brave New World", "Aldous Huxley", 1932, Genre::SciFi, 4.5, 288);
+    db.EmplaceBack("War and Peace", "Leo Tolstoy", 1869, Genre::Classic, 4.8, 1225);
+    db.EmplaceBack("A Game of Thrones", "George R.R. Martin", 1996, Genre::Fiction, 4.6, 694);
+
+    auto genreRating = calculateGenreRatings(db.begin(), db.end());
+
+    ASSERT_TRUE(std::abs(genreRating[Genre::SciFi] - 4.6) < 0.001);
+
+    ASSERT_TRUE(std::abs(genreRating[Genre::Fiction] - 4.6) < 0.001);
+}
+
+TEST(TestBookDB, TopNBy) {
+    bookdb::BookDatabase<std::vector<bookdb::Book>> db;
+
+    db.EmplaceBack("1984", "George Orwell", 1949, Genre::SciFi, 4.7, 328);
+    db.EmplaceBack("Brave New World", "Aldous Huxley", 1932, Genre::SciFi, 4.5, 288);
+    db.EmplaceBack("War and Peace", "Leo Tolstoy", 1869, Genre::Classic, 4.8, 1225);
+    db.EmplaceBack("A Game of Thrones", "George R.R. Martin", 1996, Genre::Fiction, 4.6, 694);
+
+    auto topBooks = getTopNBy(db, 1, comp::GreaterByRating{});
+
+    ASSERT_EQ(topBooks.begin()->get().author_, "Leo Tolstoy");
+}
 
 TEST(TestBookDB, CommonCheck) {
     bookdb::BookDatabase<std::vector<bookdb::Book>> db;
@@ -83,46 +201,13 @@ TEST(TestBookDB, CommonCheck) {
     ASSERT_EQ(filter_book.cbegin()->get().title_, "Harry Potter and the Philosopher's Stone");
     ASSERT_EQ((filter_book.cbegin() + 1)->get().title_, "A Game of Thrones");
 
-    std::sort(db.begin(), db.end(), comp::LessByRating{});
+    std::sort(db.begin(), db.end(), comp::GreaterByRating{});
 
     ASSERT_EQ(db.begin()->title_, "The Master and Margarita");
     ASSERT_EQ((db.end() - 1)->title_, "The Da Vinci Code");
 
-    auto res = getTopNBy(db, 2, comp::LessByRating{});
+    auto res = getTopNBy(db, 2, comp::GreaterByRating{});
 
     ASSERT_EQ(res.begin()->get().title_, "The Lord of the Rings");
     ASSERT_EQ((res.begin() + 1)->get().title_, "The Master and Margarita");
-}
-
-TEST(TestBookDB, EmptyDB) {
-    bookdb::BookDatabase<std::vector<bookdb::Book>> db;
-    auto val = sampleRandomBooks(db.begin(), db.end(), 5);
-    ASSERT_TRUE(val.empty());
-
-    auto filter_book =
-        filterBooks(db.begin(), db.end(), all_of(YearBetween(1990, 2000), RatingAbove(4.5), GenreIs(Genre::Fiction)));
-
-    ASSERT_TRUE(filter_book.empty());
-}
-
-TEST(TestBookDB, CheckEdgeParametrs) {
-    bookdb::BookDatabase<std::vector<bookdb::Book>> db;
-
-    db.EmplaceBack("1984", "George Orwell", 1949, Genre::SciFi, 4.7, 328);
-
-    auto res = getTopNBy(db, 10, comp::LessByRating{});
-
-    ASSERT_EQ(res.begin()->get().title_, "1984");
-
-    auto random_books = sampleRandomBooks(db.begin(), db.end(), 10);
-
-    ASSERT_EQ(random_books.begin()->get().title_, "1984");
-
-    random_books = sampleRandomBooks(db.begin(), db.end(), 0);
-
-    ASSERT_TRUE(random_books.empty());
-
-    random_books = sampleRandomBooks(db.begin(), db.end(), -5);
-
-    ASSERT_TRUE(random_books.empty());
 }

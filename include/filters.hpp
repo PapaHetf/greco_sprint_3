@@ -10,12 +10,12 @@ namespace bookdb {
 
 template <typename... Predicates>
 auto all_of(Predicates... p) {
-    return [p...](const Book &book) { return (... && p(book)); };
+    return [... p = std::move(p)](const Book &book) { return (... && p(book)); };
 }
 
 template <typename... Predicates>
 auto any_of(Predicates... p) {
-    return [p...](const Book &book) { return (... || p(book)); };
+    return [... p = std::move(p)](const Book &book) { return (... || p(book)); };
 }
 
 auto YearBetween(int from, int to) {

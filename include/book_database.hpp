@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <format>
 #include <iterator>
@@ -26,22 +27,29 @@ public:
 
     BookDatabase() = default;
 
-    BookDatabase(std::initializer_list<Book> list_books) : books_(list_books) {}
+    BookDatabase(std::initializer_list<Book> list_books) : books_(list_books) {
+        std::for_each(books_.begin(), books_.end(), [&](auto &book) {
+            auto [it, _] = authors_.emplace(book.author_);
+            book.author_ = *it;
+        });
+    }
 
     void Clear() {
         books_.clear();
         authors_.clear();
     }
 
-    void EmplaceBack(std::string title, std::string author, int year, Genre genre, double rating, int read_count) {
-        auto [it, state] = authors_.emplace(author);
-        auto &ref = books_.emplace_back(genre);
-        ref.title_ = title;
-        ref.author_ = *it;
-        ref.year_ = year;
-        ref.rating_ = rating;
-        ref.read_count_ = read_count;
+    template <typename... Args>
+    void EmplaceBack(Args &&...args) {
+        books_.emplace_back(std::forward<Args>(args)...);
+
+        auto [it, _] = authors_.emplace(books_.back().author_);
+        books_.back().author_ = *it;
     }
+
+    void PushBack(const value_type &value) { this->EmplaceBack(value); }
+
+    void PushBack(value_type &&value) { this->EmplaceBack(std::move(value)); }
 
     size_t size() const { return books_.size(); }
 
@@ -56,15 +64,6 @@ public:
     const_iterator begin() const { return books_.begin(); }
 
     const_iterator end() const { return books_.end(); }
-
-    void PushBack(const value_type &value) { books_.push_back(value); }
-    /*
-    template <typename... Args>
-    void EmplaceBack(Args &&...args) {
-        books_.emplace_back(std::forward<Args>(args)...);
-
-        authors_.emplace(books_.back().author_);
-    }*/
 
 private:
     BookContainer books_;
@@ -86,8 +85,8 @@ struct formatter<bookdb::BookDatabase<std::vector<bookdb::Book>>> {
         }
 
         format_to(fc.out(), "Authors:\n");
-        for (const auto &author : db.GetBooks()) {
-            format_to(fc.out(), "- {}\n", author.author_);
+        for (const auto &author : db.GetAuthors()) {
+            format_to(fc.out(), "- {}\n", author);
         }
 
         return fc.out();
